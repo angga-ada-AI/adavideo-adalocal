@@ -1,0 +1,103 @@
+{
+  "id": "adavideo",
+  "nama": "adaVIDEO",
+  "deskripsi": "Ganti wajah di video dengan foto Anda sendiri — model FaceFusion berjalan penuh di komputer Anda: tanpa langganan, tanpa kredit per video, hasil tak dikirim ke mana pun.",
+  "kategori": "Video",
+  "tag": "Video Related",
+  "sumber": "https://github.com/facefusion/facefusion",
+  "lisensi": "OpenRAIL-AS",
+  "sorot": [
+    "Ganti muka presenter video dengan foto wajah — video 29 detik selesai ±15 menit di GPU NVIDIA.",
+    "Tanpa GPU NVIDIA tetap bisa: mode CPU otomatis (±10–20× lebih lambat, kartu mencantumkan perkiraannya).",
+    "Rp 0 per render: model terunduh sekali (±1,6 GB) lalu dipakai terus di komputer Anda sendiri.",
+    "Bahan tak pernah keluar dari komputer — cocok untuk foto dan video pribadi."
+  ],
+  "perkiraan": {
+    "disk_mb": 2400,
+    "ram_mb": 2600,
+    "catatan": "Diukur 28 Nov 2026 di Windows + RTX 2060: 2.412 MB total (kode+venv CUDA 761 MB, model 1.651 MB). RAM ±2,6 GB saat memproses. Tanpa GPU NVIDIA: disk ±300 MB lebih kecil (tanpa paket CUDA), proses 10–20× lebih lambat."
+  },
+  "versi_manifes": 1,
+  "butuh_gpu": false,
+  "bisa_pindah_vps": false,
+  "os_didukung": ["win32"],
+  "app_minimal": "0.2.4",
+  "prasyarat": [
+    { "alat": "git" },
+    { "alat": "python", "minimal": "3.10" }
+  ],
+  "pasang": [
+    {
+      "aksi": "log",
+      "pesan": "Mengunduh FaceFusion 3.9.2 (kode ±30 MB)…"
+    },
+    {
+      "aksi": "shell",
+      "perintah": "git clone --depth 1 --branch 3.9.2 https://github.com/facefusion/facefusion facefusion"
+    },
+    {
+      "aksi": "venv",
+      "buat": "env",
+      "python": "3.12"
+    },
+    {
+      "aksi": "shell",
+      "perintah": "env\\Scripts\\python.exe -m ensurepip --upgrade"
+    },
+    {
+      "aksi": "log",
+      "pesan": "Memasang dependensi ±700 MB (5–15 menit). Backend GPU/CPU dipilih otomatis…"
+    },
+    {
+      "aksi": "shell",
+      "perintah": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$gpu=[bool](Get-CimInstance Win32_VideoController|Where-Object Name -match 'NVIDIA'); $b=if($gpu){'cuda@13'}else{'default'}; Write-Host ('Backend terpilih: '+$b); $env:PATH=\"$pwd\\env\\Scripts;\"+$env:PATH; env\\Scripts\\python.exe facefusion\\install.py --skip-conda $b; if($gpu){ Write-Host 'Memasang pustaka CUDA runtime (±1,2 GB)…'; env\\Scripts\\python.exe -m pip install nvidia-cudnn-cu13; $bin='env\\Lib\\site-packages\\nvidia\\cublas\\bin'; New-Item -ItemType Directory -Force $bin | Out-Null; curl.exe -sL --retry 3 -o cublas.zip https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.0.0.19-archive.zip; curl.exe -sL --retry 3 -o cudart.zip https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.0.48-archive.zip; Expand-Archive cublas.zip -DestinationPath cuda-tmp -Force; Expand-Archive cudart.zip -DestinationPath cuda-tmp -Force; Copy-Item cuda-tmp\\*\\bin\\x64\\*.dll $bin; Remove-Item cublas.zip,cudart.zip,cuda-tmp -Recurse -Force }\""
+    },
+    {
+      "aksi": "shell",
+      "perintah": "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force facefusion\\.assets\\models | Out-Null; curl.exe -sL --retry 3 -o facefusion\\.assets\\models\\kim_vocal_2.onnx https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/kim_vocal_2.onnx\""
+    },
+    {
+      "aksi": "log",
+      "pesan": "adaVIDEO terpasang. Saat pertama dijalankan, model ±1,6 GB diunduh sekali — kartu akan menunggu sampai antarmuka terbuka."
+    }
+  ],
+  "jalan": {
+    "daemon": true,
+    "perintah": "cmd /C \"set PATH=%CD%\\env\\Lib\\site-packages\\nvidia\\cublas\\bin;%CD%\\env\\Lib\\site-packages\\nvidia\\cudnn\\bin;%PATH% && env\\Scripts\\python.exe facefusion\\facefusion.py run\"",
+    "tanda_siap": "Running on local URL",
+    "url_cadangan": "http://127.0.0.1:7860",
+    "batas_tunggu_detik": 600
+  },
+  "perbarui": [
+    {
+      "aksi": "log",
+      "pesan": "Versi dipatok 3.9.2. Menyegarkan dependensi…"
+    },
+    {
+      "aksi": "shell",
+      "perintah": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$gpu=[bool](Get-CimInstance Win32_VideoController|Where-Object Name -match 'NVIDIA'); $b=if($gpu){'cuda@13'}else{'default'}; $env:PATH=\"$pwd\\env\\Scripts;\"+$env:PATH; env\\Scripts\\python.exe facefusion\\install.py --skip-conda $b\""
+    }
+  ],
+  "setel_ulang": [
+    {
+      "aksi": "log",
+      "pesan": "Menghapus hasil video di folder outputs. Video sumber dan foto wajah yang Anda letakkan sendiri di luar outputs tidak disentuh."
+    },
+    {
+      "aksi": "folder",
+      "kosongkan": "facefusion\\outputs"
+    }
+  ],
+  "catatan": {
+    "apa_ini": "adaVIDEO v1 memakai antarmuka FaceFusion (bahasa Inggris): unggah video di kolom TARGET, foto wajah di SOURCE, tekan Start. Pipeline lanjutan (suara klon adaVOICE, ganti latar, bibir sinkron) menyusul sebagai lapisan kita sendiri di atasnya.",
+    "kenapa_cabang_gpu": "Installer FaceFusion punya varian per-backend (cuda@13 / default-CPU / directml). Langkah pasang mendeteksi GPU NVIDIA lewat Win32_VideoController lalu memilih varian — mesin tanpa GPU tetap terpasang dan berjalan (lebih lambat), sesuai pola Pinokio. `butuh_gpu` sengaja false: fitur bukan blokir, kecepatannya diungkap jujur di perkiraan.",
+    "kenapa_ensurepip_dan_path_prepended": "install.py FaceFusion memanggil `pip` TELANJANG lewat shutil.which('pip') — tanpa pip di venv dan PATH yang di-prepend, ia memasang ke Python mana pun yang pertama di PATH mesin pelanggan (terjadi nyata 28 Nov 2026: dependensi masuk venv lain dan menurunkan versi paketnya). Because itu: ensurepip menaruh pip DI venv, dan PATH venv di-prepend di langkah yang sama sebelum install.py berjalan.",
+    "kenapa_kim_vocal_2_d praunduh": "Unduhan otomatis model ini dua kali gagal validasi CRC dari mirror (28 Nov 2026) dan membuat proses mati; asetnya ternyata hanya ada di rilis models-3.0.0 padahal kode meminta models-3.4.0. Pra-unduh pin URL yang terbukti baik; bila korup pun, FaceFusion menghapusnya dan mengunduh ulang (menyembuhkan sendiri).",
+    "kenapa_versi_dipatok": "3.9.2 diverifikasi ujung-ke-ujung 28 Nov 2026 (instal + tukar muka 872 bingkai + pemeriksaan bingkai). Proyek ini bergerak cepat; menaikkan versi = uji dulu alur pasang+cabang GPU, lalu ganti tag di `pasang` dan `perbarui`.",
+    "kenapa_nvidia_dll_dipasang": "onnxruntime-gpu (cuda@13) TIDAK membawa DLL runtime CUDA — tanpa `cublasLt64_13.dll` ia gagal memuat provider CUDA (Error 126, dialami nyata 28 Nov 2026: job enhancer mati, dan job swap pertama diam-diam jatuh ke CPU). Pengandar NVIDIA saja tidak cukup. Karena itu cabang GPU ikut memasang `nvidia-cublas-cu13` + `nvidia-cudnn-cu13` ke venv, dan `jalan` meng-prepend folder bin keduanya ke PATH supaya DLL ditemukan saat sesi CUDA dibuat.",
+    "risiko_yang_diterima_sadar": "Lisensi FaceFusion = OpenRAIL-AS (boleh dipakai, larangan penyalahgunaan). Model pengganti wajah inti `inswapper_128` (InsightFace) berlisensi NON-KOMERSIAL — kartu ini menyalurkan pemakaian PRIBADI pelanggan di mesinnya sendiri (posisi yang sama dengan Pinokio yang juga mengedarkan FaceFusion); JANGAN bangun layanan berbayar adaCODE di atas model ini — untuk itu ganti model swap yang bebas komersial. Pemeriksa konten bawaan FaceFusion tetap aktif."
+  },
+  "populer": 0,
+  "unggulan": false,
+  "ditambahkan": "2026-11-28"
+}
