@@ -20,11 +20,18 @@
   "versi_manifes": 1,
   "butuh_gpu": false,
   "bisa_pindah_vps": false,
-  "os_didukung": ["win32"],
+  "os_didukung": [
+    "win32"
+  ],
   "app_minimal": "0.2.4",
   "prasyarat": [
-    { "alat": "git" },
-    { "alat": "python", "minimal": "3.10" }
+    {
+      "alat": "git"
+    },
+    {
+      "alat": "python",
+      "minimal": "3.10"
+    }
   ],
   "pasang": [
     {
@@ -99,5 +106,7 @@
   },
   "populer": 0,
   "unggulan": false,
-  "ditambahkan": "2026-11-28"
+  "ditambahkan": "2026-11-28",
+  "ikon": "adavideo.svg",
+  "gambar": "gambar.jpg"
 }
